@@ -39,54 +39,168 @@ unset($_SESSION['flash']);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIMASET</title>
+    <title>SIMASET — Dashboard Data</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        .judul-simaset {
-            color: #ea6a1e;
+        :root {
+            --bg-cream: #faf6f2;
+            --surface: #ffffff;
+            --accent: #d97757;
+            --accent-soft: #fdebe4;
+            --text-main: #2d2a28;
+            --text-muted: #756f6a;
+            --border-soft: #ece4dc;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            color: var(--text-main);
+        }
+
+        .top-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .brand-title {
+            color: var(--accent);
             font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .filter-pill {
+            border: 1px solid var(--border-soft);
+            background: var(--surface);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 0.4rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.15s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .filter-pill.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .soft-card {
+            background: var(--surface);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            box-shadow: 0 6px 24px rgba(45, 42, 40, 0.04);
+        }
+
+        .soft-card .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border-soft);
+            padding: 1.1rem 1.35rem;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .btn-accent:hover {
+            background-color: #c46344;
+            border-color: #c46344;
+            color: #fff;
+        }
+
+        .search-input {
+            max-width: 260px;
+            border-radius: 10px;
+            border-color: var(--border-soft);
+            background-color: #fcfaf8;
+        }
+
+        .table thead th {
+            background-color: #fdf8f4;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom-width: 1px;
         }
     </style>
 </head>
-<body class="bg-light">
-<div class="container py-4">
-    <div class="mb-4">
-        <h1 class="judul-simaset">SIMASET</h1>
-        <p class="text-muted mb-0">Sistem Manajemen Pengguna dan Produk</p>
-    </div>
+<body>
 
-    <!-- BAGIAN CRUD PENGGUNA -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h2 class="h5 mb-0">Data Pengguna</h2>
-            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna">+ Tambah Pengguna</button>
+<nav class="top-bar py-3 mb-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h4 brand-title mb-0">SIMASET</h1>
+            <small class="text-muted">Manajemen Data Pengguna &amp; Produk</small>
         </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0">
-                <thead class="table-light">
+
+        <div class="d-flex flex-wrap gap-2" id="filterGroup">
+            <button type="button" class="filter-pill active" data-filter="all">Semua</button>
+            <button type="button" class="filter-pill" data-filter="pengguna">Pengguna</button>
+            <button type="button" class="filter-pill" data-filter="produk">Produk</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container pb-5">
+    <!-- BAGIAN DATA PENGGUNA -->
+    <section class="soft-card mb-4" id="sectionPengguna">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="h5 mb-0 fw-semibold">Data Pengguna</h2>
+                <span class="badge rounded-pill text-bg-light border"><?= count($penggunaList) ?></span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input
+                    type="search"
+                    id="searchPengguna"
+                    class="form-control form-control-sm search-input"
+                    placeholder="Cari nama atau email...">
+                <button
+                    type="button"
+                    class="btn btn-accent btn-sm px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalTambahPengguna">
+                    + Tambah Pengguna
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover align-middle mb-0" id="tablePengguna">
+                <thead>
                     <tr>
-                        <th style="width: 60px;">No</th>
+                        <th style="width: 65px;" class="ps-4">No</th>
                         <th>Nama</th>
                         <th>Email</th>
-                        <th style="width: 170px;">Aksi</th>
+                        <th style="width: 165px;" class="pe-4 text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($penggunaList)): ?>
                         <tr>
-                            <td colspan="4" class="text-center text-muted py-3">Tidak ada data pengguna.</td>
+                            <td colspan="4" class="text-center text-muted py-4">Belum ada data pengguna.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($penggunaList as $index => $pgn): ?>
-                            <tr>
-                                <td><?= $index + 1 ?></td>
-                                <td><?= e($pgn['nama']) ?></td>
+                            <tr class="row-pengguna">
+                                <td class="ps-4 text-muted"><?= $index + 1 ?></td>
+                                <td class="fw-medium"><?= e($pgn['nama']) ?></td>
                                 <td><?= e($pgn['email']) ?></td>
-                                <td>
+                                <td class="pe-4 text-end">
                                     <button
                                         type="button"
-                                        class="btn btn-warning btn-sm btn-edit-pengguna"
+                                        class="btn btn-outline-secondary btn-sm btn-edit-pengguna"
                                         data-id="<?= (int)$pgn['id_pengguna'] ?>"
                                         data-nama="<?= e($pgn['nama']) ?>"
                                         data-email="<?= e($pgn['email']) ?>"
@@ -97,7 +211,7 @@ unset($_SESSION['flash']);
                                     <form action="delete.php" method="POST" class="d-inline form-hapus">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_pengguna" value="<?= (int)$pgn['id_pengguna'] ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
@@ -106,41 +220,59 @@ unset($_SESSION['flash']);
                 </tbody>
             </table>
         </div>
-    </div>
+    </section>
 
-    <!-- BAGIAN CRUD PRODUK -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <h2 class="h5 mb-0">Data Produk</h2>
-            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalTambahProduk">+ Tambah Produk</button>
+    <!-- BAGIAN DATA PRODUK -->
+    <section class="soft-card" id="sectionProduk">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="h5 mb-0 fw-semibold">Data Produk</h2>
+                <span class="badge rounded-pill text-bg-light border"><?= count($produkList) ?></span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <input
+                    type="search"
+                    id="searchProduk"
+                    class="form-control form-control-sm search-input"
+                    placeholder="Cari nama produk...">
+                <button
+                    type="button"
+                    class="btn btn-accent btn-sm px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalTambahProduk">
+                    + Tambah Produk
+                </button>
+            </div>
         </div>
-        <div class="card-body table-responsive">
-            <table class="table table-bordered table-hover align-middle mb-0">
-                <thead class="table-light">
+
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover align-middle mb-0" id="tableProduk">
+                <thead>
                     <tr>
-                        <th style="width: 60px;">No</th>
+                        <th style="width: 65px;" class="ps-4">No</th>
                         <th>Nama Produk</th>
                         <th>Harga</th>
                         <th>Stok</th>
-                        <th style="width: 170px;">Aksi</th>
+                        <th style="width: 165px;" class="pe-4 text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($produkList)): ?>
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-3">Tidak ada data produk.</td>
+                            <td colspan="5" class="text-center text-muted py-4">Belum ada data produk.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($produkList as $index => $prd): ?>
-                            <tr>
-                                <td><?= $index + 1 ?></td>
-                                <td><?= e($prd['nama_produk']) ?></td>
+                            <tr class="row-produk">
+                                <td class="ps-4 text-muted"><?= $index + 1 ?></td>
+                                <td class="fw-medium"><?= e($prd['nama_produk']) ?></td>
                                 <td>Rp <?= number_format((int)$prd['harga'], 0, ',', '.') ?></td>
                                 <td><?= (int)$prd['stok'] ?></td>
-                                <td>
+                                <td class="pe-4 text-end">
                                     <button
                                         type="button"
-                                        class="btn btn-warning btn-sm btn-edit-produk"
+                                        class="btn btn-outline-secondary btn-sm btn-edit-produk"
                                         data-id="<?= (int)$prd['id_produk'] ?>"
                                         data-nama="<?= e($prd['nama_produk']) ?>"
                                         data-harga="<?= (int)$prd['harga'] ?>"
@@ -152,7 +284,7 @@ unset($_SESSION['flash']);
                                     <form action="delete.php" method="POST" class="d-inline form-hapus">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_produk" value="<?= (int)$prd['id_produk'] ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                                     </form>
                                 </td>
                             </tr>
@@ -161,8 +293,8 @@ unset($_SESSION['flash']);
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
+    </section>
+</main>
 
 <!-- MODAL TAMBAH PENGGUNA -->
 <div class="modal fade" id="modalTambahPengguna" tabindex="-1" aria-hidden="true">
@@ -184,8 +316,8 @@ unset($_SESSION['flash']);
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-accent">Simpan</button>
             </div>
         </form>
     </div>
@@ -212,8 +344,8 @@ unset($_SESSION['flash']);
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">Update</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-accent">Update</button>
             </div>
         </form>
     </div>
@@ -243,8 +375,8 @@ unset($_SESSION['flash']);
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-accent">Simpan</button>
             </div>
         </form>
     </div>
@@ -275,8 +407,8 @@ unset($_SESSION['flash']);
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary">Update</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-accent">Update</button>
             </div>
         </form>
     </div>
@@ -284,6 +416,39 @@ unset($_SESSION['flash']);
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+// Filter bagian Semua / Pengguna / Produk
+const sectionPengguna = document.getElementById('sectionPengguna');
+const sectionProduk = document.getElementById('sectionProduk');
+
+document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
+        pill.classList.add('active');
+
+        const mode = pill.dataset.filter;
+        sectionPengguna.style.display = (mode === 'all' || mode === 'pengguna') ? '' : 'none';
+        sectionProduk.style.display = (mode === 'all' || mode === 'produk') ? '' : 'none';
+    });
+});
+
+// Pencarian instan tabel pengguna
+document.getElementById('searchPengguna').addEventListener('input', function () {
+    const keyword = this.value.toLowerCase().trim();
+    document.querySelectorAll('.row-pengguna').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(keyword) ? '' : 'none';
+    });
+});
+
+// Pencarian instan tabel produk
+document.getElementById('searchProduk').addEventListener('input', function () {
+    const keyword = this.value.toLowerCase().trim();
+    document.querySelectorAll('.row-produk').forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(keyword) ? '' : 'none';
+    });
+});
+
 // Mengisi data ke modal edit pengguna
 document.querySelectorAll('.btn-edit-pengguna').forEach(btn => {
     btn.addEventListener('click', () => {
