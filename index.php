@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'koneksi.php';
+require_once __DIR__ . '/includes/koneksi.php';
 
 /**
  * Mengamankan teks output HTML agar terhindar dari XSS.
@@ -94,7 +94,7 @@ unset($_SESSION['flash']);
                                         data-bs-target="#modalEditPengguna">
                                         Edit
                                     </button>
-                                    <form action="proses_pengguna.php" method="POST" class="d-inline form-hapus">
+                                    <form action="delete.php" method="POST" class="d-inline form-hapus">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_pengguna" value="<?= (int)$pgn['id_pengguna'] ?>">
                                         <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
@@ -149,7 +149,7 @@ unset($_SESSION['flash']);
                                         data-bs-target="#modalEditProduk">
                                         Edit
                                     </button>
-                                    <form action="proses_produk.php" method="POST" class="d-inline form-hapus">
+                                    <form action="delete.php" method="POST" class="d-inline form-hapus">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_produk" value="<?= (int)$prd['id_produk'] ?>">
                                         <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
@@ -167,7 +167,7 @@ unset($_SESSION['flash']);
 <!-- MODAL TAMBAH PENGGUNA -->
 <div class="modal fade" id="modalTambahPengguna" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="proses_pengguna.php" method="POST" class="modal-content">
+        <form action="create_pengguna.php" method="POST" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Pengguna</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Batal"></button>
@@ -194,7 +194,7 @@ unset($_SESSION['flash']);
 <!-- MODAL EDIT PENGGUNA -->
 <div class="modal fade" id="modalEditPengguna" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="proses_pengguna.php" method="POST" class="modal-content">
+        <form action="update_pengguna.php" method="POST" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Edit Pengguna</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Batal"></button>
@@ -222,7 +222,7 @@ unset($_SESSION['flash']);
 <!-- MODAL TAMBAH PRODUK -->
 <div class="modal fade" id="modalTambahProduk" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="proses_produk.php" method="POST" class="modal-content">
+        <form action="create_produk.php" method="POST" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Produk</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Batal"></button>
@@ -253,7 +253,7 @@ unset($_SESSION['flash']);
 <!-- MODAL EDIT PRODUK -->
 <div class="modal fade" id="modalEditProduk" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="proses_produk.php" method="POST" class="modal-content">
+        <form action="update_produk.php" method="POST" class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Edit Produk</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Batal"></button>

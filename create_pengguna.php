@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'koneksi.php';
+require_once __DIR__ . '/includes/koneksi.php';
 
 /**
  * Mengarahkan kembali ke halaman utama dengan pesan notifikasi SweetAlert2.

@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'koneksi.php';
+require_once __DIR__ . '/includes/koneksi.php';
 
 /**
  * Mengarahkan kembali ke halaman utama dengan pesan notifikasi SweetAlert2.
@@ -19,33 +19,32 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirectUpdateProduk('error', 'Metode request tidak diizinkan.');
 }
 
-$idProduk   = filter_var($_POST['id_produk'] ?? null, FILTER_VALIDATE_INT);
+$idProduk   = filter_input(INPUT_POST, 'id_produk', FILTER_VALIDATE_INT);
 $namaProduk = trim($_POST['nama_produk'] ?? '');
-$harga      = filter_var($_POST['harga'] ?? null, FILTER_VALIDATE_INT);
-$stok       = filter_var($_POST['stok'] ?? null, FILTER_VALIDATE_INT);
+$harga      = filter_input(INPUT_POST, 'harga', FILTER_VALIDATE_INT);
+$stok       = filter_input(INPUT_POST, 'stok', FILTER_VALIDATE_INT);
 
-// Validasi ID produk, nama, harga, dan stok
-if ($idProduk === false || $idProduk === null || $idProduk <= 0) {
+if (!$idProduk || $idProduk <= 0) {
     redirectUpdateProduk('error', 'ID produk tidak valid.');
 }
 
-if ($namaProduk === '') {
-    redirectUpdateProduk('error', 'Nama produk tidak boleh kosong.');
+if ($namaProduk === '' || mb_strlen($namaProduk) < 2) {
+    redirectUpdateProduk('error', 'Nama produk wajib diisi minimal 2 karakter.');
 }
 
 if ($harga === false || $harga === null || $harga < 0) {
-    redirectUpdateProduk('error', 'Harga harus berupa angka bulat dan tidak boleh negatif.');
+    redirectUpdateProduk('error', 'Harga produk harus berupa angka 0 atau lebih.');
 }
 
 if ($stok === false || $stok === null || $stok < 0) {
-    redirectUpdateProduk('error', 'Stok harus berupa angka bulat dan tidak boleh negatif.');
+    redirectUpdateProduk('error', 'Stok produk harus berupa angka 0 atau lebih.');
 }
 
-// Memperbarui data produk menggunakan prepared statement
 $stmt = $conn->prepare("UPDATE tbl_produk SET nama_produk = ?, harga = ?, stok = ? WHERE id_produk = ?");
 if (!$stmt) {
-    redirectUpdateProduk('error', 'Gagal menyiapkan query edit produk.');
+    redirectUpdateProduk('error', 'Gagal menyiapkan query update produk.');
 }
+
 $stmt->bind_param("siii", $namaProduk, $harga, $stok, $idProduk);
 $berhasil = $stmt->execute();
 $stmt->close();

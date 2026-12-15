@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once 'koneksi.php';
+require_once __DIR__ . '/includes/koneksi.php';
 
 /**
  * Mengarahkan kembali ke halaman utama dengan pesan notifikasi SweetAlert2.
@@ -19,12 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirectUpdatePengguna('error', 'Metode request tidak diizinkan.');
 }
 
-$idPengguna = filter_var($_POST['id_pengguna'] ?? null, FILTER_VALIDATE_INT);
+$idPengguna = filter_input(INPUT_POST, 'id_pengguna', FILTER_VALIDATE_INT);
 $nama       = trim($_POST['nama'] ?? '');
 $email      = trim($_POST['email'] ?? '');
 
-// Validasi ID, nama, dan email
-if ($idPengguna === false || $idPengguna === null || $idPengguna <= 0) {
+if (!$idPengguna || $idPengguna <= 0) {
     redirectUpdatePengguna('error', 'ID pengguna tidak valid.');
 }
 
@@ -36,8 +35,8 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     redirectUpdatePengguna('error', 'Format email tidak valid.');
 }
 
-// Mengecek apakah email sudah dipakai pengguna lain
-$cekStmt = $conn->prepare("SELECT id_pengguna FROM tbl_pengguna WHERE email = ? AND id_pengguna != ? LIMIT 1");
+// Mengecek apakah email sudah dipakai oleh pengguna lain
+$cekStmt = $conn->prepare("SELECT id_pengguna FROM tbl_pengguna WHERE email = ? AND id_pengguna <> ? LIMIT 1");
 if (!$cekStmt) {
     redirectUpdatePengguna('error', 'Gagal menyiapkan pengecekan email.');
 }
@@ -47,15 +46,15 @@ $cekStmt->store_result();
 
 if ($cekStmt->num_rows > 0) {
     $cekStmt->close();
-    redirectUpdatePengguna('error', 'Email sudah digunakan pengguna lain.');
+    redirectUpdatePengguna('error', 'Email sudah digunakan oleh pengguna lain.');
 }
 $cekStmt->close();
 
-// Memperbarui data pengguna menggunakan prepared statement
 $stmt = $conn->prepare("UPDATE tbl_pengguna SET nama = ?, email = ? WHERE id_pengguna = ?");
 if (!$stmt) {
-    redirectUpdatePengguna('error', 'Gagal menyiapkan query edit pengguna.');
+    redirectUpdatePengguna('error', 'Gagal menyiapkan query update pengguna.');
 }
+
 $stmt->bind_param("ssi", $nama, $email, $idPengguna);
 $berhasil = $stmt->execute();
 $stmt->close();
