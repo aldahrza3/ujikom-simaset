@@ -2,15 +2,11 @@
 session_start();
 require_once __DIR__ . '/includes/koneksi.php';
 
-/**
- * Mengamankan teks output HTML agar terhindar dari XSS.
- */
 function e(?string $nilai): string
 {
     return htmlspecialchars($nilai ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-// Mengambil data pengguna
 $penggunaList = [];
 $resPengguna = $conn->query("SELECT id_pengguna, nama, email FROM tbl_pengguna ORDER BY id_pengguna DESC");
 if ($resPengguna) {
@@ -20,7 +16,6 @@ if ($resPengguna) {
     $resPengguna->free();
 }
 
-// Mengambil data produk
 $produkList = [];
 $resProduk = $conn->query("SELECT id_produk, nama_produk, harga, stok FROM tbl_produk ORDER BY id_produk DESC");
 if ($resProduk) {
@@ -30,9 +25,14 @@ if ($resProduk) {
     $resProduk->free();
 }
 
-// Mengambil pesan flash sekali pakai untuk SweetAlert2
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
+
+$swalSukses = $_SESSION['swal_sukses'] ?? null;
+unset($_SESSION['swal_sukses']);
+
+$swalError = $_SESSION['swal_error'] ?? null;
+unset($_SESSION['swal_error']);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -152,7 +152,6 @@ unset($_SESSION['flash']);
 </nav>
 
 <main class="container pb-5">
-    <!-- BAGIAN DATA PENGGUNA -->
     <section class="soft-card mb-4" id="sectionPengguna">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
@@ -161,16 +160,8 @@ unset($_SESSION['flash']);
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <input
-                    type="search"
-                    id="searchPengguna"
-                    class="form-control form-control-sm search-input"
-                    placeholder="Cari nama atau email...">
-                <button
-                    type="button"
-                    class="btn btn-accent btn-sm px-3"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalTambahPengguna">
+                <input type="search" id="searchPengguna" class="form-control form-control-sm search-input" placeholder="Cari nama atau email...">
+                <button type="button" class="btn btn-accent btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalTambahPengguna">
                     + Tambah Pengguna
                 </button>
             </div>
@@ -208,7 +199,7 @@ unset($_SESSION['flash']);
                                         data-bs-target="#modalEditPengguna">
                                         Edit
                                     </button>
-                                    <form action="delete.php" method="POST" class="d-inline form-hapus">
+                                    <form action="delete.php" method="POST" class="d-inline form-hapus" data-nama="<?= e($pgn['nama']) ?>">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_pengguna" value="<?= (int)$pgn['id_pengguna'] ?>">
                                         <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
@@ -222,7 +213,6 @@ unset($_SESSION['flash']);
         </div>
     </section>
 
-    <!-- BAGIAN DATA PRODUK -->
     <section class="soft-card" id="sectionProduk">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
@@ -231,16 +221,8 @@ unset($_SESSION['flash']);
             </div>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <input
-                    type="search"
-                    id="searchProduk"
-                    class="form-control form-control-sm search-input"
-                    placeholder="Cari nama produk...">
-                <button
-                    type="button"
-                    class="btn btn-accent btn-sm px-3"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalTambahProduk">
+                <input type="search" id="searchProduk" class="form-control form-control-sm search-input" placeholder="Cari nama produk...">
+                <button type="button" class="btn btn-accent btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalTambahProduk">
                     + Tambah Produk
                 </button>
             </div>
@@ -281,7 +263,7 @@ unset($_SESSION['flash']);
                                         data-bs-target="#modalEditProduk">
                                         Edit
                                     </button>
-                                    <form action="delete.php" method="POST" class="d-inline form-hapus">
+                                    <form action="delete.php" method="POST" class="d-inline form-hapus" data-nama="<?= e($prd['nama_produk']) ?>">
                                         <input type="hidden" name="aksi" value="hapus">
                                         <input type="hidden" name="id_produk" value="<?= (int)$prd['id_produk'] ?>">
                                         <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
@@ -296,7 +278,6 @@ unset($_SESSION['flash']);
     </section>
 </main>
 
-<!-- MODAL TAMBAH PENGGUNA -->
 <div class="modal fade" id="modalTambahPengguna" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form action="create_pengguna.php" method="POST" class="modal-content">
@@ -323,7 +304,6 @@ unset($_SESSION['flash']);
     </div>
 </div>
 
-<!-- MODAL EDIT PENGGUNA -->
 <div class="modal fade" id="modalEditPengguna" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form action="update_pengguna.php" method="POST" class="modal-content">
@@ -351,7 +331,6 @@ unset($_SESSION['flash']);
     </div>
 </div>
 
-<!-- MODAL TAMBAH PRODUK -->
 <div class="modal fade" id="modalTambahProduk" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form action="create_produk.php" method="POST" class="modal-content">
@@ -367,11 +346,27 @@ unset($_SESSION['flash']);
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Harga</label>
-                    <input type="number" name="harga" class="form-control" min="0" required>
+                    <input
+                        type="number"
+                        name="harga"
+                        class="form-control"
+                        min="0"
+                        step="any"
+                        required
+                        oninvalid="this.setCustomValidity('Harga tidak boleh kurang dari 0.')"
+                        oninput="this.setCustomValidity('')">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Stok</label>
-                    <input type="number" name="stok" class="form-control" min="0" required>
+                    <input
+                        type="number"
+                        name="stok"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        required
+                        oninvalid="this.setCustomValidity('Stok tidak boleh kurang dari 0.')"
+                        oninput="this.setCustomValidity('')">
                 </div>
             </div>
             <div class="modal-footer">
@@ -382,7 +377,6 @@ unset($_SESSION['flash']);
     </div>
 </div>
 
-<!-- MODAL EDIT PRODUK -->
 <div class="modal fade" id="modalEditProduk" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form action="update_produk.php" method="POST" class="modal-content">
@@ -399,11 +393,29 @@ unset($_SESSION['flash']);
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Harga</label>
-                    <input type="number" name="harga" id="edit_harga_produk" class="form-control" min="0" required>
+                    <input
+                        type="number"
+                        name="harga"
+                        id="edit_harga_produk"
+                        class="form-control"
+                        min="0"
+                        step="any"
+                        required
+                        oninvalid="this.setCustomValidity('Harga tidak boleh kurang dari 0.')"
+                        oninput="this.setCustomValidity('')">
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Stok</label>
-                    <input type="number" name="stok" id="edit_stok_produk" class="form-control" min="0" required>
+                    <input
+                        type="number"
+                        name="stok"
+                        id="edit_stok_produk"
+                        class="form-control"
+                        min="0"
+                        step="1"
+                        required
+                        oninvalid="this.setCustomValidity('Stok tidak boleh kurang dari 0.')"
+                        oninput="this.setCustomValidity('')">
                 </div>
             </div>
             <div class="modal-footer">
@@ -416,7 +428,6 @@ unset($_SESSION['flash']);
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-// Filter bagian Semua / Pengguna / Produk
 const sectionPengguna = document.getElementById('sectionPengguna');
 const sectionProduk = document.getElementById('sectionProduk');
 
@@ -431,7 +442,6 @@ document.querySelectorAll('.filter-pill').forEach(pill => {
     });
 });
 
-// Pencarian instan tabel pengguna
 document.getElementById('searchPengguna').addEventListener('input', function () {
     const keyword = this.value.toLowerCase().trim();
     document.querySelectorAll('.row-pengguna').forEach(row => {
@@ -440,7 +450,6 @@ document.getElementById('searchPengguna').addEventListener('input', function () 
     });
 });
 
-// Pencarian instan tabel produk
 document.getElementById('searchProduk').addEventListener('input', function () {
     const keyword = this.value.toLowerCase().trim();
     document.querySelectorAll('.row-produk').forEach(row => {
@@ -449,7 +458,6 @@ document.getElementById('searchProduk').addEventListener('input', function () {
     });
 });
 
-// Mengisi data ke modal edit pengguna
 document.querySelectorAll('.btn-edit-pengguna').forEach(btn => {
     btn.addEventListener('click', () => {
         document.getElementById('edit_id_pengguna').value = btn.dataset.id;
@@ -458,7 +466,6 @@ document.querySelectorAll('.btn-edit-pengguna').forEach(btn => {
     });
 });
 
-// Mengisi data ke modal edit produk
 document.querySelectorAll('.btn-edit-produk').forEach(btn => {
     btn.addEventListener('click', () => {
         document.getElementById('edit_id_produk').value = btn.dataset.id;
@@ -468,13 +475,17 @@ document.querySelectorAll('.btn-edit-produk').forEach(btn => {
     });
 });
 
-// Konfirmasi SweetAlert2 sebelum menghapus data
 document.querySelectorAll('.form-hapus').forEach(form => {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
+
+        const nama = (form.dataset.nama || '').trim() || 'ini';
+        const isPengguna = Boolean(form.querySelector('input[name="id_pengguna"]'));
+        const jenisData = isPengguna ? 'pengguna' : 'produk';
+
         Swal.fire({
             title: 'Yakin ingin menghapus?',
-            text: 'Data yang dihapus tidak dapat dikembalikan.',
+            text: `Yakin ingin menghapus data ${jenisData} ${nama}? Data yang dihapus tidak dapat dikembalikan.`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
@@ -489,11 +500,21 @@ document.querySelectorAll('.form-hapus').forEach(form => {
     });
 });
 
-<?php if ($flash): ?>
+<?php if (!empty($swalSukses)): ?>
 Swal.fire({
-    icon: <?= json_encode($flash['type']) ?>,
-    title: <?= json_encode($flash['type'] === 'success' ? 'Berhasil' : 'Perhatian') ?>,
-    text: <?= json_encode($flash['pesan']) ?>
+    icon: '<?= htmlspecialchars($swalSukses['icon'] ?? 'success', ENT_QUOTES, 'UTF-8') ?>',
+    title: '<?= htmlspecialchars($swalSukses['title'] ?? 'Berhasil Dihapus!', ENT_QUOTES, 'UTF-8') ?>',
+    text: '<?= htmlspecialchars($swalSukses['text'] ?? 'Data berhasil dihapus.', ENT_QUOTES, 'UTF-8') ?>',
+    confirmButtonText: 'OK'
+});
+<?php endif; ?>
+
+<?php if (!empty($swalError)): ?>
+Swal.fire({
+    icon: '<?= htmlspecialchars($swalError['icon'] ?? 'error', ENT_QUOTES, 'UTF-8') ?>',
+    title: '<?= htmlspecialchars($swalError['title'] ?? 'Data Tidak Ditemukan', ENT_QUOTES, 'UTF-8') ?>',
+    text: '<?= htmlspecialchars($swalError['text'] ?? '', ENT_QUOTES, 'UTF-8') ?>',
+    confirmButtonText: 'OK'
 });
 <?php endif; ?>
 </script>

@@ -1,52 +1,80 @@
 <?php
 session_start();
-require_once __DIR__ . '/includes/koneksi.php';
+require_once 'includes/koneksi.php';
 
-/**
- * Mengarahkan kembali ke halaman utama dengan pesan notifikasi SweetAlert2.
- */
-function redirectCreateProduk(string $tipe, string $pesan): void
-{
-    $_SESSION['flash'] = [
-        'type'  => $tipe,
-        'pesan' => $pesan,
-    ];
-    header("Location: index.php");
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: index.php');
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirectCreateProduk('error', 'Metode request tidak diizinkan.');
+$nama_produk = trim($_POST['nama_produk'] ?? '');
+$harga_raw   = trim($_POST['harga'] ?? '');
+$stok_raw    = trim($_POST['stok'] ?? '');
+
+if ($nama_produk === '' || $harga_raw === '' || $stok_raw === '') {
+    $_SESSION['alert'] = [
+        'icon'  => 'warning',
+        'title' => 'Perhatian',
+        'text'  => 'Semua field produk wajib diisi.'
+    ];
+    header('Location: index.php');
+    exit;
 }
 
-$namaProduk = trim($_POST['nama_produk'] ?? '');
-$harga      = filter_var($_POST['harga'] ?? null, FILTER_VALIDATE_INT);
-$stok       = filter_var($_POST['stok'] ?? null, FILTER_VALIDATE_INT);
-
-// Validasi nama produk, harga, dan stok
-if ($namaProduk === '') {
-    redirectCreateProduk('error', 'Nama produk tidak boleh kosong.');
+if (!is_numeric($harga_raw) || (float)$harga_raw < 0) {
+    $_SESSION['alert'] = [
+        'icon'  => 'error',
+        'title' => 'Perhatian',
+        'text'  => 'Harga tidak boleh kurang dari 0.'
+    ];
+    header('Location: index.php');
+    exit;
 }
 
-if ($harga === false || $harga === null || $harga < 0) {
-    redirectCreateProduk('error', 'Harga harus berupa angka bulat dan tidak boleh negatif.');
+if (!is_numeric($stok_raw) || (int)$stok_raw < 0) {
+    $_SESSION['alert'] = [
+        'icon'  => 'error',
+        'title' => 'Perhatian',
+        'text'  => 'Stok tidak boleh kurang dari 0.'
+    ];
+    header('Location: index.php');
+    exit;
 }
 
-if ($stok === false || $stok === null || $stok < 0) {
-    redirectCreateProduk('error', 'Stok harus berupa angka bulat dan tidak boleh negatif.');
-}
+$harga = (int)$harga_raw;
+$stok  = (int)$stok_raw;
 
-// Menyimpan data produk baru menggunakan prepared statement
-$stmt = $conn->prepare("INSERT INTO tbl_produk (nama_produk, harga, stok) VALUES (?, ?, ?)");
+$sql  = "INSERT INTO tbl_produk (nama_produk, harga, stok) VALUES (?, ?, ?)";
+$stmt = mysqli_prepare($koneksi, $sql);
+
 if (!$stmt) {
-    redirectCreateProduk('error', 'Gagal menyiapkan query tambah produk.');
+    $_SESSION['alert'] = [
+        'icon'  => 'error',
+        'title' => 'Kesalahan Sistem',
+        'text'  => 'Gagal menyiapkan query penyimpanan produk.'
+    ];
+    header('Location: index.php');
+    exit;
 }
-$stmt->bind_param("sii", $namaProduk, $harga, $stok);
-$berhasil = $stmt->execute();
-$stmt->close();
 
-if ($berhasil) {
-    redirectCreateProduk('success', 'Data produk berhasil ditambahkan.');
+mysqli_stmt_bind_param($stmt, "sii", $nama_produk, $harga, $stok);
+
+if (mysqli_stmt_execute($stmt)) {
+    $_SESSION['alert'] = [
+        'icon'  => 'success',
+        'title' => 'Berhasil',
+        'text'  => 'Data produk berhasil ditambahkan.'
+    ];
+} else {
+    $_SESSION['alert'] = [
+        'icon'  => 'error',
+        'title' => 'Gagal',
+        'text'  => 'Data produk gagal ditambahkan.'
+    ];
 }
 
-redirectCreateProduk('error', 'Gagal menambahkan data produk.');
+mysqli_stmt_close($stmt);
+mysqli_close($koneksi);
+
+header('Location: index.php');
+exit;
